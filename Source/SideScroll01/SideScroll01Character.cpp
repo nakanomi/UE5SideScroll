@@ -34,6 +34,7 @@ ASideScroll01Character::ASideScroll01Character()
 	GetCharacterMovement()->MinAnalogWalkSpeed = 20.f;
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
+	
 
 	// Create a camera boom (pulls in towards the player if there is a collision)
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
@@ -41,7 +42,7 @@ ASideScroll01Character::ASideScroll01Character()
 	CameraBoom->TargetArmLength = 800.0f;
 	CameraBoom->SetRelativeRotation(FRotator(0.f, -90.0f, 0.f));
 	CameraBoom->bUsePawnControlRotation = false;
-
+	
 	// Create a follow camera
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
@@ -79,7 +80,7 @@ void ASideScroll01Character::Move(const FInputActionValue& Value)
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
 	// route the input
-	DoMove(MovementVector.X, MovementVector.Y);
+	DoMove(MovementVector.X, 0.0f);
 }
 
 void ASideScroll01Character::Look(const FInputActionValue& Value)
@@ -88,6 +89,7 @@ void ASideScroll01Character::Look(const FInputActionValue& Value)
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
 
 	// route the input
+	// 動画に従うなら、Y成分を0にする。あるいはここを変更することで進むと徐々に曲がるような演出も可能かもしれない。
 	DoLook(LookAxisVector.X, LookAxisVector.Y);
 }
 
@@ -131,4 +133,10 @@ void ASideScroll01Character::DoJumpEnd()
 {
 	// signal the character to stop jumping
 	StopJumping();
+}
+
+void ASideScroll01Character::BeginPlay()
+{
+	Super::BeginPlay();
+	GetCharacterMovement()->bConstrainToPlane = true;
 }
